@@ -1,0 +1,255 @@
+{
+  "info": {
+    "name": "Lab2 CRUD API",
+    "description": "Лабораторная работа № 2. Практический пример (example.py). Запустить только example.py на порту 5000. Данные хранятся в памяти и сбрасываются при перезапуске сервера. Запросы оформлены отдельно после ручного тестирования. Повторный POST добавляет новый товар.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET All Items",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Получение списка товаров. Повторить после POST, PUT и DELETE для проверки изменений."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Item by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/items/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "2"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Получение товара с ID 2."
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 201. Добавление товара. После свежего запуска присваивается ID 4.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Новый товар\",\n    \"price\": 500,\n    \"quantity\": 7\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Update Item",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/items/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "2"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Обновление товара с ID 2.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Обновлённый товар\",\n    \"price\": 750,\n    \"quantity\": 15\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Remove Item",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/items/3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "3"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 204. Удаление товара с ID 3. При повторном запросе ожидается 404."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Item Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/items/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Получение несуществующего товара."
+      },
+      "response": []
+    },
+    {
+      "name": "POST Invalid Item",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/items",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Проверка отсутствия обязательного поля price.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый товар\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Item Not Found",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/items/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Обновление несуществующего товара.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый товар\",\n    \"price\": 500,\n    \"quantity\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Item Not Found",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/items/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "items",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Удаление несуществующего товара."
+      },
+      "response": []
+    }
+  ]
+}

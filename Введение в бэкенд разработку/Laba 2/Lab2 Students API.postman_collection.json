@@ -1,0 +1,507 @@
+{
+  "info": {
+    "name": "Lab2 Students API",
+    "description": "Лабораторная работа № 2. Индивидуальное задание, вариант 6, средний уровень (app.py). Запустить только app.py на порту 5000. Данные хранятся в памяти. Для воспроизведения исходных результатов поиска, сортировки и пагинации перезапустить сервер после CRUD-проверок. Запросы оформлены отдельно после ручного тестирования.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET All Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Список студентов. Повторить после POST, PUT и DELETE для проверки изменений."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Student by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "2"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Получение студента с ID 2."
+      },
+      "response": []
+    },
+    {
+      "name": "POST Create Student",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 201. Добавление студента. После свежего запуска присваивается ID 6.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Орлов Андрей\",\n    \"group\": \"ПИЖ-2\",\n    \"course\": 2,\n    \"avg_grade\": 4.7\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Update Student",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "2"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Обновление студента с ID 2.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Петров Пётр\",\n    \"group\": \"ПИЖ-3\",\n    \"course\": 3,\n    \"avg_grade\": 4.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Remove Student",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students/3",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "3"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 204. Удаление студента с ID 3. При повторном запросе ожидается 404."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Search Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students?search=Иван",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "search",
+              "value": "Иван"
+            }
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Поиск по имени без учета регистра. Исходный результат: Иванов Иван."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Sort Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students?sort=avg_grade&order=desc",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "sort",
+              "value": "avg_grade"
+            },
+            {
+              "key": "order",
+              "value": "desc"
+            }
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Сортировка по среднему баллу по убыванию."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Students Page 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students?page=1&limit=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Первая страница, два студента. На исходных данных ID 1 и 2."
+      },
+      "response": []
+    },
+    {
+      "name": "GET Students Page 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students?page=2&limit=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "2"
+            },
+            {
+              "key": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 200. Вторая страница, два студента. На исходных данных ID 3 и 4."
+      },
+      "response": []
+    },
+    {
+      "name": "POST Missing Required Field",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Проверка отсутствия поля group.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый студент\",\n    \"course\": 2,\n    \"avg_grade\": 4.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Invalid Course Type",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Проверка строкового значения вместо целого числа в поле course.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый студент\",\n    \"group\": \"ПИЖ-1\",\n    \"course\": \"второй\",\n    \"avg_grade\": 4.5\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "POST Invalid Average Grade",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Проверка среднего балла вне допустимого диапазона.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый студент\",\n    \"group\": \"ПИЖ-1\",\n    \"course\": 2,\n    \"avg_grade\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Invalid Pagination",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students?page=0&limit=2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "0"
+            },
+            {
+              "key": "limit",
+              "value": "2"
+            }
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Номер страницы не может быть равен нулю."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Invalid Student Data",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students/2",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "2"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 400. Проверка валидации при обновлении существующего студента.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый студент\",\n    \"group\": \"ПИЖ-1\",\n    \"course\": 2,\n    \"avg_grade\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "GET Student Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Получение несуществующего студента."
+      },
+      "response": []
+    },
+    {
+      "name": "PUT Student Not Found",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "http://localhost:5000/students/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Обновление несуществующего студента. Проверка существования выполняется до валидации тела.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n    \"name\": \"Тестовый студент\",\n    \"group\": \"ПИЖ-1\",\n    \"course\": 2,\n    \"avg_grade\": 10\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "DELETE Student Not Found",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:5000/students/999",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "5000",
+          "path": [
+            "students",
+            "999"
+          ]
+        },
+        "description": "Ожидаемый HTTP-статус: 404. Удаление несуществующего студента."
+      },
+      "response": []
+    }
+  ]
+}
