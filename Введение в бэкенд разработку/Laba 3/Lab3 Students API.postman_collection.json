@@ -1,0 +1,199 @@
+{
+  "info": {
+    "name": "Lab3 Students API",
+    "description": "ЛР №3. Запускать соответствующий Flask-сервер на порту 5000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 All Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "02 Student by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students/1",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "03 Student Grades",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students/1/grades",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "04 Students by Group",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/groups/ПИЖ-1/students",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "05 Invalid Student ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students/abc",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "06 Student Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students/999",
+        "description": "Ожидаемый HTTP-статус: 404."
+      },
+      "response": []
+    },
+    {
+      "name": "07 Search Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?search=Иван",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "08 Sort Students",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?sort=avg_grade&order=desc",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "09 Students Page 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?page=1&limit=2",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "10 Students Page 2",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?page=2&limit=2",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "11 Filter by Group",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?filter=group:ПИЖ-1",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "12 Filter by Course",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?filter=course:2",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "13 Invalid Sort",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?sort=course",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "14 Invalid Order",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?order=wrong",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "15 Invalid Page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?page=0",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "16 Invalid Limit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?limit=101",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "17 Invalid Filter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?filter=course:abc",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "18 Invalid Numeric Parameter",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/students?page=abc",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "19 Unknown Route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/unknown",
+        "description": "Ожидаемый HTTP-статус: 404."
+      },
+      "response": []
+    }
+  ]
+}

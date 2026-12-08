@@ -1,0 +1,159 @@
+{
+  "info": {
+    "name": "Lab3 Cities API",
+    "description": "ЛР №3. Запускать соответствующий Flask-сервер на порту 5000.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01 All Cities",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "02 City by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/1",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "03 City Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/999",
+        "description": "Ожидаемый HTTP-статус: 404."
+      },
+      "response": []
+    },
+    {
+      "name": "04 Invalid City ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/abc",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "05 City Area",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/1/area",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "06 Cities by Country",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/countries/Россия/cities",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "07 Search Cities",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities?search=Москва",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "08 Sort Cities",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities?sort=population&order=desc",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "09 Cities Page 1",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities?page=1&limit=2",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "10 City Details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/1/details",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "11 City in Country",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/countries/Россия/cities/1",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "12 Route Not Found",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/anything-else",
+        "description": "Ожидаемый HTTP-статус: 404."
+      },
+      "response": []
+    },
+    {
+      "name": "13 Search Route",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/search?search=Москва",
+        "description": "Ожидаемый HTTP-статус: 200."
+      },
+      "response": []
+    },
+    {
+      "name": "14 Invalid Sort",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/search?sort=wrong",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    },
+    {
+      "name": "15 Invalid Limit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "http://localhost:5000/cities/search?limit=101",
+        "description": "Ожидаемый HTTP-статус: 400."
+      },
+      "response": []
+    }
+  ]
+}
