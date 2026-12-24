@@ -18,18 +18,18 @@ void Chapter::print() const {
 
 Book::Book(const string& title) {
     this->title = title;
-    // Резервируем место для двух глав демонстрационного примера.
+    // Резервируем место для двух глав демонстрационного примера
     chapters.reserve(2);
     cout << "Создана книга: " << title << '\n';
 }
 
 Book::~Book() {
     cout << "Уничтожается книга: " << title << '\n';
-    // vector сам уничтожит все главы после тела деструктора.
+    // vector сам уничтожит все главы после тела деструктора
 }
 
 void Book::addChapter(const string& title, int pages) {
-    // Создаём главу непосредственно внутри вектора.
+    // Создаём главу непосредственно внутри вектора
     chapters.emplace_back(title, pages);
 }
 

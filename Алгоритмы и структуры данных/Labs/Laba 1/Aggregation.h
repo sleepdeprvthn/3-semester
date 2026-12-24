@@ -7,7 +7,7 @@ private:
     std::string model;
     int year;
     std::string number;
-    static int count; // Общий счётчик существующих объектов Vehicle
+    static int count; // общий счётчик существующих объектов Vehicle
 
 public:
     Vehicle(const std::string& model, int year, const std::string& number);

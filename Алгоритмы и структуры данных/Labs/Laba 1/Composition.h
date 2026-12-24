@@ -16,7 +16,7 @@ public:
 class Book {
 private:
     std::string title;
-    std::vector<Chapter> chapters; // Книга владеет главами (композиция)
+    std::vector<Chapter> chapters; // книга владеет главами (композиция)
 
 public:
     Book(const std::string& title);

@@ -12,7 +12,7 @@ Vehicle::Vehicle(const string& model, int year, const string& number) {
     cout << "Создан транспорт: " << model << '\n';
 }
 
-// Копия тоже является отдельным объектом и учитывается счётчиком.
+// копия отдельный объект, добавляем
 Vehicle::Vehicle(const Vehicle& other) {
     model = other.model;
     year = other.year;
@@ -41,7 +41,6 @@ Fleet::Fleet(const string& name) {
 
 Fleet::~Fleet() {
     cout << "Уничтожен автопарк: " << name << '\n';
-    // delete не нужен: транспорт создан вне автопарка.
 }
 
 void Fleet::addVehicle(Vehicle* vehicle) {
