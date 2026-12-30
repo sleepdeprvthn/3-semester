@@ -2,53 +2,82 @@
 #include <iostream>
 #include <stdexcept>
 
+template <typename T>
 class SinglyList {
+private:
     struct Node {
-        int value;
+        T value;
         Node* next;
     };
+
     Node* head = nullptr;
     Node* tail = nullptr;
 
 public:
-    SinglyList() = default;
-    // Два списка не должны освобождать одни и те же узлы.
+    SinglyList() {}
+
+    // запрещаем поверхностное копирование указателей
     SinglyList(const SinglyList&) = delete;
     SinglyList& operator=(const SinglyList&) = delete;
 
     ~SinglyList() {
-        while (head) pop_front();
+        while (head != nullptr) {
+            pop_front();
+        }
     }
 
-    void push_front(int value) {
-        head = new Node{value, head};
-        if (!tail) tail = head;
+    void push_front(const T& value) {
+        Node* node = new Node{value, head};
+        head = node;
+
+        if (tail == nullptr) {
+            tail = node;
+        }
     }
 
-    void push_back(int value) {
+    void push_back(const T& value) {
         Node* node = new Node{value, nullptr};
-        if (tail) tail->next = node;
-        else head = node;
+
+        if (tail == nullptr) {
+            head = node;
+        } else {
+            tail->next = node;
+        }
         tail = node;
     }
 
     void pop_front() {
-        if (!head) throw std::out_of_range("Список пуст");
+        if (head == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = head;
         head = head->next;
         delete old;
-        if (!head) tail = nullptr;
+
+        if (head == nullptr) {
+            tail = nullptr;
+        }
     }
 
-    // При step = 2 выводим первый, третий, пятый элементы.
-    void print(int step = 1) const {
-        if (step < 1) throw std::invalid_argument("Неверный шаг");
-        Node* current = head;
-        while (current) {
-            std::cout << current->value << ' ';
-            for (int i = 0; i < step && current; ++i)
-                current = current->next;
+    void print() const {
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
         }
-        std::cout << '\n';
+        std::cout << std::endl;
+    }
+
+    void printEverySecond() const {
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
+            if (p != nullptr) {
+                p = p->next;
+            }
+        }
+        std::cout << std::endl;
     }
 };

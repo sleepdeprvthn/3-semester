@@ -4,7 +4,7 @@
 
 ## Задание
 
-Вывести элементы односвязного списка через один. Для двусвязного списка реализовать циклический сдвиг влево на k позиций.
+Реализовать шаблонный односвязный список с добавлением в начало и конец, удалением первого элемента и выводом элементов через один. Реализовать двусвязный список и циклический сдвиг влево.
 
 ## Запуск в PowerShell
 
@@ -20,54 +20,83 @@ g++ -std=c++17 main.cpp -o main.exe
 #include <iostream>
 #include <stdexcept>
 
+template <typename T>
 class SinglyList {
+private:
     struct Node {
-        int value;
+        T value;
         Node* next;
     };
+
     Node* head = nullptr;
     Node* tail = nullptr;
 
 public:
-    SinglyList() = default;
-    // Два списка не должны освобождать одни и те же узлы.
+    SinglyList() {}
+
+    // запрещаем поверхностное копирование указателей
     SinglyList(const SinglyList&) = delete;
     SinglyList& operator=(const SinglyList&) = delete;
 
     ~SinglyList() {
-        while (head) pop_front();
+        while (head != nullptr) {
+            pop_front();
+        }
     }
 
-    void push_front(int value) {
-        head = new Node{value, head};
-        if (!tail) tail = head;
+    void push_front(const T& value) {
+        Node* node = new Node{value, head};
+        head = node;
+
+        if (tail == nullptr) {
+            tail = node;
+        }
     }
 
-    void push_back(int value) {
+    void push_back(const T& value) {
         Node* node = new Node{value, nullptr};
-        if (tail) tail->next = node;
-        else head = node;
+
+        if (tail == nullptr) {
+            head = node;
+        } else {
+            tail->next = node;
+        }
         tail = node;
     }
 
     void pop_front() {
-        if (!head) throw std::out_of_range("Список пуст");
+        if (head == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = head;
         head = head->next;
         delete old;
-        if (!head) tail = nullptr;
+
+        if (head == nullptr) {
+            tail = nullptr;
+        }
     }
 
-    // При step = 2 выводим первый, третий, пятый элементы.
-    void print(int step = 1) const {
-        if (step < 1) throw std::invalid_argument("Неверный шаг");
-        Node* current = head;
-        while (current) {
-            std::cout << current->value << ' ';
-            for (int i = 0; i < step && current; ++i)
-                current = current->next;
+    void print() const {
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
         }
-        std::cout << '\n';
+        std::cout << std::endl;
+    }
+
+    void printEverySecond() const {
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
+            if (p != nullptr) {
+                p = p->next;
+            }
+        }
+        std::cout << std::endl;
     }
 };
 ```
@@ -79,88 +108,124 @@ public:
 #include <iostream>
 #include <stdexcept>
 
+template <typename T>
 class DoublyList {
+private:
     struct Node {
-        int value;
+        T value;
         Node* prev;
         Node* next;
     };
+
     Node* head = nullptr;
     Node* tail = nullptr;
     int size = 0;
 
 public:
-    DoublyList() = default;
+    DoublyList() {}
+
     DoublyList(const DoublyList&) = delete;
     DoublyList& operator=(const DoublyList&) = delete;
 
     ~DoublyList() {
-        while (head) pop_front();
+        while (head != nullptr) {
+            pop_front();
+        }
     }
 
-    void push_front(int value) {
+    void push_front(const T& value) {
         Node* node = new Node{value, nullptr, head};
-        if (head) head->prev = node;
-        else tail = node;
+
+        if (head == nullptr) {
+            tail = node;
+        } else {
+            head->prev = node;
+        }
         head = node;
-        ++size;
+        size++;
     }
 
-    void push_back(int value) {
+    void push_back(const T& value) {
         Node* node = new Node{value, tail, nullptr};
-        if (tail) tail->next = node;
-        else head = node;
+
+        if (tail == nullptr) {
+            head = node;
+        } else {
+            tail->next = node;
+        }
         tail = node;
-        ++size;
+        size++;
     }
 
     void pop_front() {
-        if (!head) throw std::out_of_range("Список пуст");
+        if (head == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = head;
         head = head->next;
-        if (head) head->prev = nullptr;
-        else tail = nullptr;
         delete old;
-        --size;
+
+        if (head == nullptr) {
+            tail = nullptr;
+        } else {
+            head->prev = nullptr;
+        }
+        size--;
     }
 
     void pop_back() {
-        if (!tail) throw std::out_of_range("Список пуст");
+        if (tail == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = tail;
         tail = tail->prev;
-        if (tail) tail->next = nullptr;
-        else head = nullptr;
         delete old;
-        --size;
+
+        if (tail == nullptr) {
+            head = nullptr;
+        } else {
+            tail->next = nullptr;
+        }
+        size--;
     }
 
     void rotateLeft(int k) {
-        if (size < 2) return;
-        k %= size; // Полный оборот порядок не меняет.
-        if (k < 0) k += size;
-        if (k == 0) return;
+        if (size < 2 || k <= 0) {
+            return;
+        }
+        k %= size;
 
-        Node* newHead = head;
-        for (int i = 0; i < k; ++i) newHead = newHead->next;
-        Node* newTail = newHead->prev;
+        // переносим первый узел в конец k раз
+        for (int i = 0; i < k; i++) {
+            Node* first = head;
+            head = head->next;
+            head->prev = nullptr;
 
-        // Соединяем старые концы и разрываем цепочку перед новой головой.
-        tail->next = head;
-        head->prev = tail;
-        head = newHead;
-        tail = newTail;
-        head->prev = nullptr;
-        tail->next = nullptr;
+            first->next = nullptr;
+            first->prev = tail;
+            tail->next = first;
+            tail = first;
+        }
     }
 
     void print() const {
-        for (Node* p = head; p; p = p->next) std::cout << p->value << ' ';
-        std::cout << '\n';
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
+        }
+        std::cout << std::endl;
     }
 
     void printReverse() const {
-        for (Node* p = tail; p; p = p->prev) std::cout << p->value << ' ';
-        std::cout << '\n';
+        Node* p = tail;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->prev;
+        }
+        std::cout << std::endl;
     }
 };
 ```
@@ -168,63 +233,81 @@ public:
 ## main.cpp
 
 ```cpp
+#include <iostream>
+#include <windows.h>
 #include "SinglyList.h"
 #include "DoublyList.h"
-#ifdef _WIN32
-#include <windows.h>
-#endif
+
 using namespace std;
 
 int main() {
-#ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
-#endif
-    cout << "1. Односвязный список\n";
-    SinglyList a;
+
+    SinglyList<int> a;
     a.push_front(1);
-    for (int i = 2; i <= 5; ++i) a.push_back(i);
+    for (int i = 2; i <= 5; i++) {
+        a.push_back(i);
+    }
+
+    cout << "Односвязный список: ";
     a.print();
     cout << "Через один: ";
-    a.print(2);
+    a.printEverySecond();
     a.pop_front();
     cout << "После pop_front: ";
     a.print();
 
-    cout << "\n2. Двусвязный список\n";
-    DoublyList b;
+    DoublyList<int> b;
     b.push_front(1);
-    for (int i = 2; i <= 5; ++i) b.push_back(i);
+    for (int i = 2; i <= 5; i++) {
+        b.push_back(i);
+    }
+
+    cout << "\nДвусвязный список: ";
     b.print();
     b.rotateLeft(2);
-    cout << "После rotateLeft(2): ";
+    cout << "После сдвига: ";
     b.print();
     cout << "В обратном порядке: ";
     b.printReverse();
+
     b.pop_front();
     b.pop_back();
     cout << "После удаления с обоих концов: ";
     b.print();
+
+    return 0;
 }
 ```
 
 ## Результат работы
 
 ```text
-1. Односвязный список
-1 2 3 4 5 
+Односвязный список: 1 2 3 4 5 
 Через один: 1 3 5 
 После pop_front: 2 3 4 5 
 
-2. Двусвязный список
-1 2 3 4 5 
-После rotateLeft(2): 3 4 5 1 2 
+Двусвязный список: 1 2 3 4 5 
+После сдвига: 3 4 5 1 2 
 В обратном порядке: 2 1 5 4 3 
-После удаления с обоих концов: 4 5 1 
+После удаления с обоих концов: 4 5 1
 ```
 
 ## Сложность операций
 
-Создание пустого списка, push_front, push_back, pop_front и pop_back двусвязного списка занимают O(1). Вывод и уничтожение списков требуют O(n). Сдвиг rotateLeft проходит k позиций после нормализации шага по модулю длины. В худшем случае это O(n) времени и O(1) дополнительной памяти.
+Оценки для простых типов, например int.
+
+| Операция | Время |
+| --- | --- |
+| Конструкторы | O(1) |
+| push_front, push_back | O(1) |
+| pop_front | O(1) |
+| pop_back (двусвязный) | O(1) |
+| print, printEverySecond, printReverse | O(n) |
+| rotateLeft | O(k % n), после проверки n и k, не более O(n) |
+| Деструкторы | O(n) |
+
+rotateLeft принимает неотрицательное количество позиций; отрицательный шаг оставляет список без изменений. Узлы не пересоздаются.
 
 ## Контрольные вопросы
 
@@ -287,4 +370,3 @@ head хранит адрес первого узла, tail хранит адре
 **15. Почему доступ по индексу в списке имеет сложность O(n)?**
 
 Адрес произвольного узла нельзя вычислить по индексу. Приходится переходить по ссылкам, и в худшем случае число переходов пропорционально длине списка.
-

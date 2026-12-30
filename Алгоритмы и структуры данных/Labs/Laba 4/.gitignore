@@ -1,4 +1,2 @@
 *.exe
-*.o
-/main
 .vscode/

@@ -2,87 +2,123 @@
 #include <iostream>
 #include <stdexcept>
 
+template <typename T>
 class DoublyList {
+private:
     struct Node {
-        int value;
+        T value;
         Node* prev;
         Node* next;
     };
+
     Node* head = nullptr;
     Node* tail = nullptr;
     int size = 0;
 
 public:
-    DoublyList() = default;
+    DoublyList() {}
+
     DoublyList(const DoublyList&) = delete;
     DoublyList& operator=(const DoublyList&) = delete;
 
     ~DoublyList() {
-        while (head) pop_front();
+        while (head != nullptr) {
+            pop_front();
+        }
     }
 
-    void push_front(int value) {
+    void push_front(const T& value) {
         Node* node = new Node{value, nullptr, head};
-        if (head) head->prev = node;
-        else tail = node;
+
+        if (head == nullptr) {
+            tail = node;
+        } else {
+            head->prev = node;
+        }
         head = node;
-        ++size;
+        size++;
     }
 
-    void push_back(int value) {
+    void push_back(const T& value) {
         Node* node = new Node{value, tail, nullptr};
-        if (tail) tail->next = node;
-        else head = node;
+
+        if (tail == nullptr) {
+            head = node;
+        } else {
+            tail->next = node;
+        }
         tail = node;
-        ++size;
+        size++;
     }
 
     void pop_front() {
-        if (!head) throw std::out_of_range("Список пуст");
+        if (head == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = head;
         head = head->next;
-        if (head) head->prev = nullptr;
-        else tail = nullptr;
         delete old;
-        --size;
+
+        if (head == nullptr) {
+            tail = nullptr;
+        } else {
+            head->prev = nullptr;
+        }
+        size--;
     }
 
     void pop_back() {
-        if (!tail) throw std::out_of_range("Список пуст");
+        if (tail == nullptr) {
+            throw std::out_of_range("Список пуст");
+        }
+
         Node* old = tail;
         tail = tail->prev;
-        if (tail) tail->next = nullptr;
-        else head = nullptr;
         delete old;
-        --size;
+
+        if (tail == nullptr) {
+            head = nullptr;
+        } else {
+            tail->next = nullptr;
+        }
+        size--;
     }
 
     void rotateLeft(int k) {
-        if (size < 2) return;
-        k %= size; // Полный оборот порядок не меняет.
-        if (k < 0) k += size;
-        if (k == 0) return;
+        if (size < 2 || k <= 0) {
+            return;
+        }
+        k %= size;
 
-        Node* newHead = head;
-        for (int i = 0; i < k; ++i) newHead = newHead->next;
-        Node* newTail = newHead->prev;
+        // переносим первый узел в конец k раз
+        for (int i = 0; i < k; i++) {
+            Node* first = head;
+            head = head->next;
+            head->prev = nullptr;
 
-        // Соединяем старые концы и разрываем цепочку перед новой головой.
-        tail->next = head;
-        head->prev = tail;
-        head = newHead;
-        tail = newTail;
-        head->prev = nullptr;
-        tail->next = nullptr;
+            first->next = nullptr;
+            first->prev = tail;
+            tail->next = first;
+            tail = first;
+        }
     }
 
     void print() const {
-        for (Node* p = head; p; p = p->next) std::cout << p->value << ' ';
-        std::cout << '\n';
+        Node* p = head;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->next;
+        }
+        std::cout << std::endl;
     }
 
     void printReverse() const {
-        for (Node* p = tail; p; p = p->prev) std::cout << p->value << ' ';
-        std::cout << '\n';
+        Node* p = tail;
+        while (p != nullptr) {
+            std::cout << p->value << " ";
+            p = p->prev;
+        }
+        std::cout << std::endl;
     }
 };

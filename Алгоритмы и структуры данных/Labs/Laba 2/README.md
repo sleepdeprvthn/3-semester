@@ -4,12 +4,12 @@
 
 ## Задание
 
-Вычислить среднее арифметическое массива с помощью шаблонной функции average. Реализовать класс Nullable для хранения значения, которое может отсутствовать. Оценить сложность операций и сравнить время работы двух способов вычисления среднего.
+Реализовать шаблонную функцию average и класс Nullable<T> с методами hasValue, getValue, reset. Сравнить время двух способов вычисления среднего.
 
 ## Запуск в PowerShell
 
 ```powershell
-g++ -std=c++17 -O0 main.cpp -o main.exe
+g++ -std=c++17 main.cpp -o main.exe
 .\main.exe
 ```
 
@@ -20,30 +20,28 @@ g++ -std=c++17 -O0 main.cpp -o main.exe
 #include <numeric>
 #include <stdexcept>
 
-// За один проход складываем n чисел. Время O(n), память O(1).
 template <typename T>
 T average(T arr[], int n) {
     if (arr == nullptr || n <= 0) {
         throw std::invalid_argument("Массив пуст");
     }
 
-    long double sum = 0;
-    for (int i = 0; i < n; ++i) {
+    double sum = 0;
+    for (int i = 0; i < n; i++) {
         sum += arr[i];
     }
-    // При T = int дробная часть отбрасывается.
-    return static_cast<T>(sum / n);
+    return sum / n;
 }
 
-// Второй способ для сравнения. 0.0L задаёт тип суммы long double.
+// второй способ для сравнения времени
 template <typename T>
 T averageSTL(T arr[], int n) {
     if (arr == nullptr || n <= 0) {
         throw std::invalid_argument("Массив пуст");
     }
 
-    long double sum = std::accumulate(arr, arr + n, 0.0L);
-    return static_cast<T>(sum / n);
+    double sum = std::accumulate(arr, arr + n, 0.0);
+    return sum / n;
 }
 ```
 
@@ -56,20 +54,21 @@ T averageSTL(T arr[], int n) {
 template <typename T>
 class Nullable {
 private:
-    T value{};           // Место для значения
-    bool filled = false; // Ноль тоже может быть заданным значением
+    T value{};
+    bool filled = false;
 
 public:
-    Nullable() = default;
+    Nullable() {}
 
-    // Создаём объект с копией переданного значения.
-    Nullable(const T& initial) : value(initial), filled(true) {}
+    Nullable(const T& initial) {
+        value = initial;
+        filled = true;
+    }
 
     bool hasValue() const {
         return filled;
     }
 
-    // Возвращаем ссылку без копирования.
     const T& getValue() const {
         if (!filled) {
             throw std::logic_error("Значение отсутствует");
@@ -77,7 +76,6 @@ public:
         return value;
     }
 
-    // После сброса доступ к значению закрыт.
     void reset() {
         filled = false;
     }
@@ -87,147 +85,132 @@ public:
 ## main.cpp
 
 ```cpp
-#include <chrono>
-#include <iomanip>
 #include <iostream>
+#include <windows.h>
 #include <string>
+#include <chrono>
 #include <vector>
 #include "Average.h"
 #include "Nullable.h"
 
-#ifdef _WIN32
-#include <windows.h>
-#endif
-
 using namespace std;
 
-void showAverage() {
+int main() {
+    SetConsoleOutputCP(CP_UTF8);
+
     int a[] = {2, 4, 6, 8};
     double b[] = {1.5, 2.5, 3.5};
 
-    cout << "1. Среднее арифметическое\n";
-    cout << "int {2, 4, 6, 8} = " << average(a, 4) << '\n';
-    cout << "double {1.5, 2.5, 3.5} = " << average(b, 3) << '\n';
+    cout << "Среднее int: " << average(a, 4) << endl;
+    cout << "Среднее double: " << average(b, 3) << endl;
 
     try {
         average(a, 0);
     } catch (const invalid_argument& error) {
-        cout << "При n = 0: " << error.what() << '\n';
+        cout << error.what() << endl;
     }
-}
 
-void showNullable() {
-    cout << "\n2. Проверка Nullable<T>\n" << boolalpha;
     Nullable<int> empty;
     Nullable<int> number(0);
     Nullable<string> word("Привет");
 
-    cout << "Пустой объект, hasValue = " << empty.hasValue() << '\n';
-    cout << "Число " << number.getValue() << ", hasValue = "
-         << number.hasValue() << '\n';
-    cout << "Строка: " << word.getValue() << '\n';
+    cout << boolalpha;
+    cout << "Пустой объект: " << empty.hasValue() << endl;
+    cout << "Число 0: " << number.hasValue() << endl;
+    cout << "Значение: " << number.getValue() << endl;
+    cout << "Строка: " << word.getValue() << endl;
 
     number.reset();
-    cout << "После reset, hasValue = " << number.hasValue() << '\n';
+    cout << "После reset: " << number.hasValue() << endl;
+
     try {
         number.getValue();
     } catch (const logic_error& error) {
-        cout << "Чтение после reset: " << error.what() << '\n';
+        cout << error.what() << endl;
     }
-}
 
-// Измеряем общее время 100 вызовов на одном массиве.
-double measure(double arr[], int n, bool useSTL) {
-    volatile double result = 0; // Сохраняем результат каждого вызова.
-    auto start = chrono::steady_clock::now();
-    for (int i = 0; i < 100; ++i) {
-        if (useSTL) {
-            result = averageSTL(arr, n);
-        } else {
-            result = average(arr, n);
-        }
-    }
-    auto finish = chrono::steady_clock::now();
-    (void)result;
-    return chrono::duration<double, milli>(finish - start).count();
-}
-
-void compareTime() {
-    cout << "\n3. Время 100 вызовов, мс\n";
-    cout << "       n       Цикл   accumulate\n";
-    cout << fixed << setprecision(3);
+    // сравниваем время 100 вызовов на одинаковых массивах
     for (int n : {1000, 10000, 100000}) {
-        // Заполнение массива и проверка ответов идут до замера.
         vector<double> data(n);
-        for (int i = 0; i < n; ++i) {
+        for (int i = 0; i < n; i++) {
             data[i] = i + 1;
         }
-        if (average(data.data(), n) != averageSTL(data.data(), n)) {
-            throw logic_error("Результаты не совпали");
-        }
-        double loop = measure(data.data(), n, false);
-        double stl = measure(data.data(), n, true);
-        cout << setw(8) << n << setw(11) << loop << setw(13) << stl << '\n';
-    }
-}
 
-int main() {
-#ifdef _WIN32
-    SetConsoleOutputCP(CP_UTF8);
-#endif
-    showAverage();
-    showNullable();
-    compareTime();
+        double result = 0;
+        auto start = chrono::steady_clock::now();
+        for (int i = 0; i < 100; i++) {
+            result += average(data.data(), n);
+        }
+        auto finish = chrono::steady_clock::now();
+
+        cout << "\nn = " << n << endl;
+        cout << "Цикл, мкс: "
+             << chrono::duration_cast<chrono::microseconds>(finish - start).count()
+             << ", среднее: " << result / 100 << endl;
+
+        result = 0;
+        start = chrono::steady_clock::now();
+        for (int i = 0; i < 100; i++) {
+            result += averageSTL(data.data(), n);
+        }
+        finish = chrono::steady_clock::now();
+
+        cout << "accumulate, мкс: "
+             << chrono::duration_cast<chrono::microseconds>(finish - start).count()
+             << ", среднее: " << result / 100 << endl;
+    }
+
     return 0;
 }
 ```
 
-## Пример вывода
+## Результат работы
 
 ```text
-1. Среднее арифметическое
-int {2, 4, 6, 8} = 5
-double {1.5, 2.5, 3.5} = 2.5
-При n = 0: Массив пуст
-
-2. Проверка Nullable<T>
-Пустой объект, hasValue = false
-Число 0, hasValue = true
+Среднее int: 5
+Среднее double: 2.5
+Массив пуст
+Пустой объект: false
+Число 0: true
+Значение: 0
 Строка: Привет
-После reset, hasValue = false
-Чтение после reset: Значение отсутствует
+После reset: false
+Значение отсутствует
 
-3. Время 100 вызовов, мс
-       n       Цикл   accumulate
-    1000      0.505        0.509
-   10000      5.109        5.098
-  100000     54.137       50.961
+n = 1000
+Цикл, мкс: 329, среднее: 500.5
+accumulate, мкс: 637, среднее: 500.5
+
+n = 10000
+Цикл, мкс: 3344, среднее: 5000.5
+accumulate, мкс: 3721, среднее: 5000.5
+
+n = 100000
+Цикл, мкс: 36807, среднее: 50000.5
+accumulate, мкс: 34966, среднее: 50000.5
 ```
-
-Время зависит от компьютера и параметров сборки. Обе функции обрабатывают один и тот же массив 100 раз. Заполнение массива выполняется до начала замера.
 
 ## Сложность операций
 
-| Операция | Время | Обоснование |
+| Операция | Время |
+| --- | --- |
+| average, averageSTL | O(n) |
+| Nullable(), Nullable(initial) | O(1) для чисел |
+| hasValue, getValue, reset | O(1) |
+
+Для строки длины m конструктор с параметром копирует строку за O(m). Обе функции среднего возвращают тип T, поэтому для int дробная часть отбрасывается автоматически.
+
+В таблице ниже разобраны примеры из методички, а не отдельно выданные преподавателем фрагменты.
+
+| Пример | Сложность | Причина |
 | --- | --- | --- |
-| average, averageSTL | O(n) | Каждое из n чисел участвует в сумме один раз |
-| Nullable() | O(1) для int | Инициализируются поле значения и флаг |
-| Nullable(initial) | O(1) для int, O(m) для строки длины m | Значение копируется |
-| hasValue() | O(1) | Чтение флага |
-| getValue() | O(1) при наличии значения | Проверка флага и возврат ссылки |
-| reset() | O(1) | Флаг меняется на false, поле остаётся в памяти |
+| A | O(n) | Один цикл по массиву |
+| B | O(n²) | Два вложенных цикла |
+| C | O(log n) | Счётчик удваивается |
+| D | O(n log n) | Внешний цикл n раз, внутренний делит число пополам |
+| E | O(√n) | Цикл до i² < n |
 
-Обе функции вычисления среднего используют O(1) дополнительной памяти. Для целых чисел дробная часть результата отбрасывается, поскольку тип результата совпадает с типом элемента.
-
-## Анализ примеров A–E из методички
-
-| Пример | Сложность | Обоснование |
-| --- | --- | --- |
-| A | O(n) | Один цикл суммирует n элементов |
-| B | O(n²) | Для каждого из n элементов проверяются все n элементов |
-| C | O(log n) | Счётчик удваивается на каждом шаге |
-| D | O(n log n) | Внешний цикл выполняется n раз, во внутреннем число делится пополам |
-| E | O(√n) | Цикл продолжается, пока квадрат счётчика меньше n |
+Замеры выполнены без оптимизации компилятора, по 100 вызовов для каждого способа. Время зависит от компьютера и нагрузки.
 
 ## Контрольные вопросы
 

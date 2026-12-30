@@ -1,10 +1,10 @@
-# Лабораторная работа № 3. Динамический массив и итераторы
+# Лабораторная работа № 3. Реализация динамического массива (аналог vector). Итераторы
 
 **Вариант 6, средний уровень**
 
 ## Задание
 
-Реализовать Vector<T> с правилом пяти, поиском и удалением всех вхождений заданного значения.
+Реализовать шаблонный Vector с конструкторами, методами push_back, pop_back, find, print и removeAll. Реализовать правило пяти.
 
 ## Запуск в PowerShell
 
@@ -19,123 +19,142 @@ g++ -std=c++17 main.cpp -o main.exe
 #pragma once
 #include <iostream>
 #include <stdexcept>
-#include <utility>
-#include <limits>
 
-// Динамический массив для типов с конструктором по умолчанию.
 template <typename T>
 class Vector {
+private:
     T* data = nullptr;
     int size = 0;
     int capacity = 0;
 
-    // Обмениваемся массивами без копирования элементов.
-    void swap(Vector& other) noexcept {
-        std::swap(data, other.data);
-        std::swap(size, other.size);
-        std::swap(capacity, other.capacity);
-    }
-
 public:
-    Vector() = default;
+    Vector() {}
 
-    Vector(int n, const T& value) : Vector() {
-        if (n < 0) throw std::invalid_argument("Отрицательный размер");
-        if (n == 0) return;
+    Vector(int n, const T& value) {
+        if (n < 0) {
+            throw std::invalid_argument("Отрицательный размер");
+        }
         data = new T[n];
-        capacity = n;
-        for (int i = 0; i < n; ++i) data[i] = value;
         size = n;
+        capacity = n;
+
+        for (int i = 0; i < size; i++) {
+            data[i] = value;
+        }
     }
 
-    // 1. Деструктор освобождает массив.
     ~Vector() {
         delete[] data;
     }
 
-    // 2. Копия получает отдельный участок памяти.
-    Vector(const Vector& other) : Vector() {
-        if (other.size == 0) return;
-        data = new T[other.size];
-        capacity = other.size;
-        for (int i = 0; i < other.size; ++i) data[i] = other.data[i];
+    // выделяем отдельную память для копии
+    Vector(const Vector& other) {
         size = other.size;
+        capacity = other.capacity;
+        data = new T[capacity];
+
+        for (int i = 0; i < size; i++) {
+            data[i] = other.data[i];
+        }
     }
 
-    // 3. После обмена временная копия освободит старый массив.
     Vector& operator=(const Vector& other) {
         if (this != &other) {
-            Vector copy(other);
-            swap(copy);
+            T* newData = new T[other.capacity];
+            for (int i = 0; i < other.size; i++) {
+                newData[i] = other.data[i];
+            }
+
+            delete[] data;
+            data = newData;
+            size = other.size;
+            capacity = other.capacity;
         }
         return *this;
     }
 
-    // 4. Новый вектор забирает массив, источник становится пустым.
+    // забираем массив у другого вектора
     Vector(Vector&& other) noexcept {
-        swap(other);
+        data = other.data;
+        size = other.size;
+        capacity = other.capacity;
+
+        other.data = nullptr;
+        other.size = 0;
+        other.capacity = 0;
     }
 
-    // 5. Перемещающее присваивание.
     Vector& operator=(Vector&& other) noexcept {
         if (this != &other) {
-            Vector temp(std::move(other));
-            swap(temp);
+            delete[] data;
+
+            data = other.data;
+            size = other.size;
+            capacity = other.capacity;
+
+            other.data = nullptr;
+            other.size = 0;
+            other.capacity = 0;
         }
         return *this;
     }
 
     void push_back(const T& value) {
         if (size == capacity) {
-            if (capacity > std::numeric_limits<int>::max() / 2)
-                throw std::length_error("Слишком большой массив");
-            int next = (capacity == 0) ? 1 : capacity * 2;
-            Vector bigger;
-            bigger.data = new T[next];
-            bigger.capacity = next;
-            for (int i = 0; i < size; ++i) bigger.data[i] = data[i];
-            bigger.size = size;
-            bigger.data[size] = value;
-            swap(bigger);
+            int newCapacity = 1;
+            if (capacity > 0) {
+                newCapacity = capacity * 2;
+            }
+
+            T* newData = new T[newCapacity];
+            for (int i = 0; i < size; i++) {
+                newData[i] = data[i];
+            }
+            newData[size] = value;
+
+            delete[] data;
+            data = newData;
+            capacity = newCapacity;
         } else {
             data[size] = value;
         }
-        ++size;
+        size++;
     }
 
     void pop_back() {
-        if (size == 0) throw std::out_of_range("Вектор пуст");
-        --size;
-    }
-
-    T& operator[](int index) {
-        if (index < 0 || index >= size)
-            throw std::out_of_range("Индекс за границами вектора");
-        return data[index];
+        if (size == 0) {
+            throw std::out_of_range("Вектор пуст");
+        }
+        size--;
     }
 
     int find(const T& value) const {
-        for (int i = 0; i < size; ++i)
-            if (data[i] == value) return i;
+        for (int i = 0; i < size; i++) {
+            if (data[i] == value) {
+                return i;
+            }
+        }
         return -1;
     }
 
-    // Сдвигаем оставшиеся элементы в начало за один проход.
-    void removeAll(T value) {
-        int write = 0;
-        for (int i = 0; i < size; ++i) {
-            if (!(data[i] == value)) {
-                if (write != i) data[write] = data[i];
-                ++write;
+    // сохраняем только элементы, не равные value
+    void removeAll(const T& value) {
+        int j = 0;
+        for (int i = 0; i < size; i++) {
+            if (data[i] != value) {
+                data[j] = data[i];
+                j++;
             }
         }
-        size = write;
+        size = j;
     }
 
     void print() const {
-        std::cout << "[ ";
-        for (int i = 0; i < size; ++i) std::cout << data[i] << " ";
-        std::cout << "] size=" << size << ", capacity=" << capacity << '\n';
+        for (int i = 0; i < size; i++) {
+            std::cout << data[i] << " ";
+        }
+        std::cout << "| size = " << size
+                  << ", capacity = " << capacity << std::endl;
     }
 };
 ```
@@ -143,74 +162,96 @@ public:
 ## main.cpp
 
 ```cpp
-#include "Vector.h"
-#ifdef _WIN32
+#include <iostream>
 #include <windows.h>
-#endif
+#include <utility>
+#include "Vector.h"
+
 using namespace std;
 
 int main() {
-#ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
-#endif
+
     Vector<int> a(3, 5);
-    a.print();
     a.push_back(8);
     a.push_back(5);
     a.push_back(9);
     a.print();
+
     a.pop_back();
     cout << "После pop_back: ";
     a.print();
-    cout << "Индекс 8: " << a.find(8) << ", индекс 9: " << a.find(9) << '\n';
+
+    cout << "Индекс 8: " << a.find(8) << endl;
+    cout << "Индекс 9: " << a.find(9) << endl;
 
     Vector<int> b(a);
     Vector<int> c;
     c = a;
-    c = c;
+
     a.removeAll(5);
     cout << "После removeAll(5): ";
     a.print();
+
     cout << "Копия: ";
     b.print();
-    cout << "После присваивания и самоприсваивания: ";
+
+    cout << "После присваивания: ";
     c.print();
 
-    Vector<int> d(std::move(b));
-    c = std::move(d);
+    Vector<int> d(move(b));
+    c = move(d);
+
     cout << "После перемещения в c: ";
     c.print();
-    cout << "Источники b и d: ";
+
+    cout << "Источники после перемещения: " << endl;
     b.print();
     d.print();
 
-    try { cout << a[1]; }
-    catch (const out_of_range& e) { cout << e.what() << '\n'; }
-    try { b.pop_back(); }
-    catch (const out_of_range& e) { cout << e.what() << '\n'; }
+    try {
+        b.pop_back();
+    } catch (const out_of_range& error) {
+        cout << error.what() << endl;
+    }
+
+    return 0;
 }
 ```
 
 ## Результат работы
 
 ```text
-[ 5 5 5 ] size=3, capacity=3
-[ 5 5 5 8 5 9 ] size=6, capacity=6
-После pop_back: [ 5 5 5 8 5 ] size=5, capacity=6
-Индекс 8: 3, индекс 9: -1
-После removeAll(5): [ 8 ] size=1, capacity=6
-Копия: [ 5 5 5 8 5 ] size=5, capacity=5
-После присваивания и самоприсваивания: [ 5 5 5 8 5 ] size=5, capacity=5
-После перемещения в c: [ 5 5 5 8 5 ] size=5, capacity=5
-Источники b и d: [ ] size=0, capacity=0
-[ ] size=0, capacity=0
-Индекс за границами вектора
+5 5 5 8 5 9 | size = 6, capacity = 6
+После pop_back: 5 5 5 8 5 | size = 5, capacity = 6
+Индекс 8: 3
+Индекс 9: -1
+После removeAll(5): 8 | size = 1, capacity = 6
+Копия: 5 5 5 8 5 | size = 5, capacity = 6
+После присваивания: 5 5 5 8 5 | size = 5, capacity = 6
+После перемещения в c: 5 5 5 8 5 | size = 5, capacity = 6
+Источники после перемещения: 
+| size = 0, capacity = 0
+| size = 0, capacity = 0
 Вектор пуст
 ```
 
 ## Сложность операций
 
-Для int создание пустого вектора, индексация, pop_back и перемещение занимают O(1). Заполнение, копирование, find, print и removeAll требуют O(n) в худшем случае. push_back занимает O(1) амортизированно и O(n) при расширении. Освобождение массива для типов с нетривиальным деструктором требует O(capacity), что учитывается и при замене старого массива.
+Оценки для простых типов, например int.
+
+| Операция | Время |
+| --- | --- |
+| Конструктор без параметров | O(1) |
+| Конструктор с размером n | O(n) |
+| Деструктор | O(1) для int |
+| Копирование и копирующее присваивание | O(n) |
+| Перемещение и перемещающее присваивание | O(1) для int |
+| push_back | O(1) амортизированно, O(n) при расширении |
+| pop_back | O(1) |
+| find, print, removeAll | O(n) |
+
+Для объектов с нетривиальными конструкторами и деструкторами нужно учитывать также создание и уничтожение элементов выделенного массива. Здесь учебная реализация на new[]: удаление уменьшает размер, но не уничтожает отдельный элемент сразу. Не предусмотрена полная защита от исключений при копировании произвольных пользовательских типов.
 
 ## Контрольные вопросы
 
@@ -264,7 +305,7 @@ begin() указывает на первый элемент, end() обозна�
 
 **13. Что такое семантика перемещения и зачем она нужна?**
 
-Перемещение передаёт ресурс от одного объекта другому без полного копирования. В этой реализации источник после обмена с пустым вектором становится пустым.
+Перемещение передаёт ресурс от одного объекта другому без полного копирования. В этой реализации указатель передаётся новому объекту, а источник становится пустым.
 
 **14. Почему конструктор перемещения помечается noexcept?**
 
@@ -273,4 +314,3 @@ noexcept сообщает, что операция не выбрасывает �
 **15. Как правильно освобождать память в деструкторе?**
 
 Для массива, созданного через new[], вызывают delete[] ровно один раз. После перемещения прежний владелец больше не должен освобождать переданный массив.
-
